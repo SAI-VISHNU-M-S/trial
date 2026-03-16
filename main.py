@@ -10,16 +10,13 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from starlette.concurrency import run_in_threadpool
 from openai import OpenAI
-from dotenv import load_dotenv
 
 # Import local modules
 from .shot_analyzer import process_video
 
-# Load environment variables from .env file (for local testing)
-load_dotenv()
-
 app = FastAPI()
 
+# Enable CORS for cross-platform access (allows your phone to connect to your PC)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -28,10 +25,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- SECURE API CONFIGURATION ---
-# Pulls from .env locally or Render Environment Variables in the cloud
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Initialize OpenAI Client (Using local key for your PC setup)
+client = OpenAI(api_key="sk-proj-n....") # Replace with your actual key
 
+# Directory Setup
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_DIR = BASE_DIR / "uploads"
 OUTPUT_DIR = BASE_DIR / "outputs"
@@ -41,20 +38,25 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 for folder in [UPLOAD_DIR, OUTPUT_DIR, REPORT_DIR]:
     folder.mkdir(parents=True, exist_ok=True)
 
+# Static and Template mounting
 app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
 app.mount("/reports", StaticFiles(directory=str(REPORT_DIR)), name="reports")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
+# In-memory user storage
 users_db = {}
 
+# --- SCHEMAS ---
 class RegisterSchema(BaseModel):
     username: str = Field(..., min_length=1)
-    email: EmailStr
+    email: EmailStr # Validates email format automatically
     password: str = Field(..., min_length=1)
 
 class LoginSchema(BaseModel):
     username: str = Field(..., min_length=1)
     password: str = Field(..., min_length=1)
+
+# --- ROUTES ---
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
@@ -64,15 +66,24 @@ async def home(request: Request):
 async def register(user: RegisterSchema):
     if user.username in users_db:
         raise HTTPException(status_code=400, detail="User already exists")
-    users_db[user.username] = {"password": user.password, "email": user.email}
+    
+    users_db[user.username] = {
+        "password": user.password,
+        "email": user.email
+    }
     return {"message": "Success"}
 
 @app.post("/login")
 async def login(user: LoginSchema):
-    stored = users_db.get(user.username)
-    if not stored or stored["password"] != user.password:
+    stored_user = users_db.get(user.username)
+    if not stored_user or stored_user["password"] != user.password:
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return {"message": "Success"}
+
+@app.post("/logout")
+async def logout():
+    """Endpoint for the frontend to acknowledge the logout action."""
+    return {"message": "Logged out successfully"}
 
 @app.post("/analyze")
 async def analyze_video(request: Request, file: UploadFile = File(...)):
@@ -82,24 +93,33 @@ async def analyze_video(request: Request, file: UploadFile = File(...)):
     output_path = OUTPUT_DIR / output_filename
     report_path = REPORT_DIR / f"report_{file_id}.pdf"
     
+    # Save uploaded file
     with input_path.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     
+    # 1. Run Local Biomechanics Analysis
     is_compact, feedback = await run_in_threadpool(
         process_video, str(input_path), str(output_path), str(report_path)
     )
     
+    # 2. Generative AI Coaching Integration
     try:
         response = client.chat.completions.create(
             model="gpt-4o",
             messages=[
-                {"role": "system", "content": "You are a pro cricket coach. Give one coaching tip."},
-                {"role": "user", "content": f"Shot: {feedback[0]}, Angle: {feedback[1]}"}
+                {
+                    "role": "system", 
+                    "content": "You are a pro cricket coach. Give one aggressive coaching tip based on these metrics."
+                },
+                {
+                    "role": "user", 
+                    "content": f"Player played a {feedback[0]} with {feedback[1]}. Form is {'Compact' if is_compact else 'Collapsed'}."
+                }
             ]
         )
         feedback.append(f"AI COACH: {response.choices[0].message.content}")
-    except:
-        feedback.append("AI COACH: Keep your head still.")
+    except Exception:
+        feedback.append("AI COACH: Keep your head still and focus on the ball.")
 
     base_url = str(request.base_url).rstrip("/")
     return {

@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cricket Posture Detection</title>
+    <title>Cricket Posture Detection & Feedback System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            /* Changed to a neutral dark overlay to remove the deep blue cast */
             background: linear-gradient(rgba(10, 10, 10, 0.75), rgba(10, 10, 10, 0.75)), 
                         url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&q=80&w=2000') 
                         no-repeat center center fixed;
@@ -15,8 +14,6 @@
             color: white; 
             font-family: 'Inter', sans-serif;
         }
-
-        /* Pure white frosted glass without the blue tint */
         .glass { 
             background: rgba(255, 255, 255, 0.05); 
             backdrop-filter: blur(18px); 
@@ -24,8 +21,6 @@
             border: 1px solid rgba(255, 255, 255, 0.15); 
             border-radius: 28px; 
         }
-
-        /* Feature tags with neutral white/gray tones */
         .feature-tag { 
             background: rgba(255, 255, 255, 0.1); 
             border: 1px solid rgba(255, 255, 255, 0.2); 
@@ -36,50 +31,65 @@
             font-weight: 600; 
             text-transform: uppercase; 
             letter-spacing: 0.05em;
+            cursor: help;
         }
-
         .hidden { display: none; }
         input::placeholder { color: rgba(255,255,255,0.4); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start p-6">
 
-    <header class="text-center mt-12 mb-10 max-w-3xl">
-        <h1 class="text-5xl font-black mb-4 tracking-tight text-white">
-            CRICKET FEEDBACK SYSTEM
+    <div id="nav-header" class="hidden w-full max-w-6xl flex justify-between items-center mb-8">
+        <span id="welcome-msg" class="text-xs font-bold uppercase tracking-widest text-indigo-400 bg-white/5 px-4 py-2 rounded-full border border-white/10"></span>
+        <button onclick="handleLogout()" class="bg-red-500/20 hover:bg-red-500/40 border border-red-500/50 text-red-200 px-6 py-2 rounded-full text-xs font-black uppercase tracking-widest transition">
+            Logout Session ➔
+        </button>
+    </div>
+
+    <header id="main-title" class="text-center mt-12 mb-10 max-w-4xl">
+        <h1 class="text-5xl font-black mb-4 tracking-tight text-white uppercase">
+            Cricket Feedback System
         </h1>
-        <p class="text-gray-300 text-lg font-light">
+        <p class="text-indigo-400 text-lg font-medium mb-8">
             Professional Biomechanical Analysis for Cricket Coaching
         </p>
-        <div class="flex flex-wrap justify-center gap-3 mt-8">
-            <span class="feature-tag">Real-time Skeletal Tracking</span>
-            <span class="feature-tag">Generative Coaching</span>
-            <span class="feature-tag">Postural Corrections</span>
-            <span class="feature-tag">PDF Biometrics</span>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-3xl mx-auto">
+            <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                <span class="feature-tag mb-2 inline-block">Skeletal Tracking</span>
+                <p class="text-xs text-gray-400 leading-relaxed">Uses Computer Vision to identify body joints and track movement frame-by-frame.</p>
+            </div>
+            <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                <span class="feature-tag mb-2 inline-block">Generative Coaching</span>
+                <p class="text-xs text-gray-400 leading-relaxed">AI-driven analysis providing personalized coaching tips based on your metrics.</p>
+            </div>
+            <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                <span class="feature-tag mb-2 inline-block">Postural Corrections</span>
+                <p class="text-xs text-gray-400 leading-relaxed">Analyzes joint angles to detect and flag posture issues like 'collapsed' arms.</p>
+            </div>
+            <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                <span class="feature-tag mb-2 inline-block">PDF Results</span>
+                <p class="text-xs text-gray-400 leading-relaxed">Generates a professional report with all performance data for review.</p>
+            </div>
         </div>
     </header>
 
-    <main class="w-full flex justify-center items-center py-10">
-        
+    <main class="w-full flex justify-center items-center py-6">
         <div id="auth-box" class="glass p-12 w-full max-w-md shadow-2xl transition-all duration-500">
-            <h2 id="auth-title" class="text-2xl font-bold mb-8 text-center text-white tracking-wide">Academy Login</h2>
+            <h2 id="auth-title" class="text-2xl font-bold mb-8 text-center text-white tracking-wide">Login</h2>
             <div id="auth-msg" class="text-sm mb-6 min-h-[1.25rem] font-medium text-center text-yellow-500"></div>
             
             <form onsubmit="handleAuth(event)" class="space-y-5">
                 <input type="text" id="u" placeholder="Username" required 
                        class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 outline-none focus:bg-white/10 focus:border-white/40 transition text-white">
-                
-                <input type="text" id="m" placeholder="Email Address" 
+                <input type="email" id="m" placeholder="Email Address" 
                        class="hidden w-full p-4 rounded-2xl bg-white/5 border border-white/10 outline-none focus:bg-white/10 focus:border-white/40 transition text-white">
-                
                 <input type="password" id="p" placeholder="Password" required 
                        class="w-full p-4 rounded-2xl bg-white/5 border border-white/10 outline-none focus:bg-white/10 focus:border-white/40 transition text-white">
-                
                 <button type="submit" id="submit-btn" class="w-full bg-indigo-600 py-4 rounded-2xl font-bold hover:bg-indigo-500 shadow-lg transition text-white">
                     Sign In
                 </button>
             </form>
-
             <p class="mt-8 text-sm text-center text-gray-400">
                 <span id="toggle-text">New Here?</span>
                 <button onclick="toggleAuth()" class="text-white font-bold hover:underline ml-1" id="toggle-btn">Register Now</button>
@@ -88,10 +98,10 @@
 
         <div id="dash-box" class="hidden glass p-12 w-full max-w-xl text-center shadow-2xl">
             <h1 class="text-3xl font-bold mb-2">Analyze Your Shot</h1>
-            <p class="text-gray-400 mb-10">Upload a video for feedback</p>
+            <p class="text-gray-400 mb-10">Upload a video</p>
             
             <div id="dz" class="border-2 border-dashed border-white/10 p-16 rounded-3xl cursor-pointer hover:bg-white/5 transition mb-8 group">
-                <div class="text-4xl mb-4 group-hover:scale-110 transition duration-300">🏏</div>
+                <div class="text-4xl mb-4 group-hover:scale-110 transition duration-300">UPLOAD</div>
                 <p id="fn" class="text-gray-300 font-medium">Click to select video</p>
                 <input type="file" id="vi" class="hidden" accept="video/*">
             </div>
@@ -99,42 +109,40 @@
             <button onclick="runAnalysis()" id="rbtn" class="w-full bg-green-600 py-5 rounded-2xl font-black text-lg hover:bg-green-700 transition shadow-xl">
                 RUN ANALYSIS
             </button>
-            <div id="st" class="mt-6 text-indigo-300 font-bold animate-pulse uppercase text-xs tracking-widest"></div>
+            <div id="st" class="mt-6 font-bold uppercase text-xs tracking-widest min-h-[1.5rem]"></div>
         </div>
     </main>
 
-    <section id="res-box" class="hidden w-full max-w-6xl mt-24 border-t border-white/5 pt-20 pb-40">
-        <div class="text-center mb-16">
-            <h2 class="text-4xl font-bold tracking-tight">Biometric Results</h2>
-            <p class="text-gray-400">Analysis complete. Review your posture and coaching tips below.</p>
+    <section id="res-box" class="hidden w-full max-w-6xl mt-12 border-t border-white/5 pt-12 pb-40">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+            <div class="text-left">
+                <h2 class="text-4xl font-bold tracking-tight">Analysis...</h2>
+                <p class="text-gray-400">Review your posture and coaching tips.</p>
+            </div>
+            <button onclick="resetAnalysis()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 px-8 rounded-2xl shadow-lg transition uppercase text-sm tracking-widest">
+                Analyze New Video +
+            </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div class="space-y-6">
                 <div class="glass overflow-hidden">
-                    <div class="bg-white/5 px-6 py-4 border-b border-white/10 flex justify-between items-center">
-                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Skeletal Overlay</span>
-                        <span class="flex h-2 w-2 relative">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-                        </span>
+                    <div class="bg-white/5 px-6 py-4 border-b border-white/10">
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Skeletal Overlay View</span>
                     </div>
                     <video id="rv" controls playsinline class="w-full"></video>
                 </div>
-                <a id="dl" target="_blank" class="block w-full glass py-5 rounded-2xl text-center font-bold hover:bg-white/5 transition text-white">
-                    Download Full PDF Report
+                <a id="dl" target="_blank" class="block w-full glass py-5 rounded-2xl text-center font-bold hover:bg-white/5 border border-indigo-500/30 transition text-white">
+                    Download Full Biometric Report (PDF)
                 </a>
             </div>
 
             <div class="space-y-6">
                 <div class="glass p-8 min-h-[450px] flex flex-col">
                     <h3 class="text-white font-black mb-8 uppercase text-[10px] tracking-[0.3em] border-b border-white/10 pb-4">
-                        AI Coaching & Biometrics
+                        Coaching & Biometrics
                     </h3>
                     <ul id="fl" class="space-y-5 text-sm flex-grow"></ul>
-                    <button onclick="location.reload()" class="mt-10 text-gray-500 hover:text-white transition text-[10px] font-black uppercase tracking-widest">
-                        ← Analyze New Session
-                    </button>
                 </div>
             </div>
         </div>
@@ -142,21 +150,32 @@
 
     <script>
         let isLogin = true;
+        const vi = document.getElementById('vi');
+        const statusDiv = document.getElementById('st');
+
+        async function handleLogout() {
+            try { await fetch('/logout', { method: 'POST' }); } catch (e) {}
+            document.getElementById('nav-header').classList.add('hidden');
+            document.getElementById('res-box').classList.add('hidden');
+            document.getElementById('dash-box').classList.add('hidden');
+            document.getElementById('auth-box').classList.remove('hidden');
+            document.getElementById('main-title').classList.remove('hidden');
+            
+            document.getElementById('auth-msg').innerText = "Logged out successfully";
+            document.getElementById('auth-msg').style.color = "#10b981";
+            document.getElementById('u').value = "";
+            document.getElementById('p').value = "";
+            vi.value = "";
+            statusDiv.innerText = "";
+        }
 
         function toggleAuth() {
             isLogin = !isLogin;
-            const title = document.getElementById('auth-title');
-            const mailField = document.getElementById('m');
-            const submitBtn = document.getElementById('submit-btn');
-            const toggleText = document.getElementById('toggle-text');
-            const toggleBtn = document.getElementById('toggle-btn');
-
-            title.innerText = isLogin ? "Academy Login" : "Join the Academy";
-            mailField.classList.toggle('hidden', isLogin);
-            mailField.required = !isLogin;
-            submitBtn.innerText = isLogin ? "Sign In" : "Create Account";
-            toggleText.innerText = isLogin ? "New Here?" : "Already a member?";
-            toggleBtn.innerText = isLogin ? "Register Now" : "Login here";
+            document.getElementById('auth-title').innerText = isLogin ? "Login" : "Join the Academy";
+            document.getElementById('m').classList.toggle('hidden', isLogin);
+            document.getElementById('submit-btn').innerText = isLogin ? "Sign In" : "Create Account";
+            document.getElementById('toggle-text').innerText = isLogin ? "New Here?" : "Already a member?";
+            document.getElementById('toggle-btn').innerText = isLogin ? "Register Now" : "Login here";
         }
 
         async function handleAuth(event) {
@@ -182,6 +201,8 @@
                         msg.style.color = "#ffffff";
                         toggleAuth();
                     } else {
+                        document.getElementById('nav-header').classList.remove('hidden');
+                        document.getElementById('welcome-msg').innerText = `Player: ${u}`;
                         document.getElementById('auth-box').classList.add('hidden');
                         document.getElementById('dash-box').classList.remove('hidden');
                     }
@@ -192,35 +213,65 @@
             } catch (e) { msg.innerText = "❌ Connection Error"; }
         }
 
-        const vi = document.getElementById('vi');
+        function resetAnalysis() {
+            document.getElementById('res-box').classList.add('hidden');
+            document.getElementById('dash-box').classList.remove('hidden');
+            document.getElementById('fn').innerText = "Click to select video";
+            vi.value = "";
+            statusDiv.innerText = "";
+        }
+
         document.getElementById('dz').onclick = () => vi.click();
-        vi.onchange = () => { if(vi.files[0]) document.getElementById('fn').innerText = vi.files[0].name; };
+        
+        vi.onchange = () => { 
+            if(vi.files[0]) {
+                document.getElementById('fn').innerText = vi.files[0].name;
+                statusDiv.innerText = "Video selected";
+                statusDiv.className = "mt-6 text-green-400 font-bold uppercase text-xs tracking-widest";
+            }
+        };
 
         async function runAnalysis() {
-            if(!vi.files[0]) return;
-            document.getElementById('st').innerText = "GENERATING BIOMETRICS... ⏳";
+            // Strict Validation First
+            if(!vi.files[0]) {
+                statusDiv.innerText = "❌ Error: Please upload a video first!";
+                statusDiv.className = "mt-6 text-red-500 font-bold uppercase text-xs tracking-widest";
+                return;
+            }
+
+            // Only clear and show generating if validation passes
+            statusDiv.innerText = "GENERATING BIOMETRICS...";
+            statusDiv.className = "mt-6 text-indigo-300 font-bold animate-pulse uppercase text-xs tracking-widest";
+            
             const fd = new FormData();
             fd.append('file', vi.files[0]);
 
-            const res = await fetch('/analyze', { method: 'POST', body: fd });
-            const data = await res.json();
+            try {
+                const res = await fetch('/analyze', { method: 'POST', body: fd });
+                if (!res.ok) throw new Error("Server error");
+                
+                const data = await res.json();
 
-            const video = document.getElementById('rv');
-            video.src = data.video_url + "?t=" + new Date().getTime(); 
-            video.load();
-            
-            document.getElementById('fl').innerHTML = data.feedback.map(f => {
-                const isCoach = f.includes('AI COACH');
-                return `<li class="border-l-2 ${isCoach ? 'border-indigo-400 bg-white/5' : 'border-white/20 bg-white/[0.02]'} pl-6 py-4 rounded-r-2xl">
-                            <span class="block text-[9px] uppercase font-black text-gray-500 mb-2 tracking-widest">${isCoach ? 'AI Coach Recommendation' : 'Metric Data'}</span>
-                            <span class="${isCoach ? 'text-indigo-200' : 'text-gray-300'}">${f}</span>
-                        </li>`;
-            }).join('');
-            
-            document.getElementById('dl').href = data.report_url;
-            document.getElementById('dash-box').classList.add('hidden');
-            document.getElementById('res-box').classList.remove('hidden');
-            document.getElementById('res-box').scrollIntoView({ behavior: 'smooth' });
+                const video = document.getElementById('rv');
+                video.src = data.video_url + "?t=" + new Date().getTime(); 
+                video.load();
+                
+                document.getElementById('fl').innerHTML = data.feedback.map(f => {
+                    const isCoach = f.includes('AI COACH');
+                    return `<li class="border-l-2 ${isCoach ? 'border-indigo-400 bg-white/5' : 'border-white/20 bg-white/[0.02]'} pl-6 py-4 rounded-r-2xl">
+                                <span class="block text-[9px] uppercase font-black text-gray-500 mb-2 tracking-widest">${isCoach ? 'AI Coach Recommendation' : 'Metric Data'}</span>
+                                <span class="${isCoach ? 'text-indigo-200' : 'text-gray-300'}">${f}</span>
+                            </li>`;
+                }).join('');
+                
+                document.getElementById('dl').href = data.report_url;
+                document.getElementById('dash-box').classList.add('hidden');
+                document.getElementById('res-box').classList.remove('hidden');
+                document.getElementById('res-box').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) {
+                statusDiv.innerText = "❌ Analysis failed. Check server connection.";
+                statusDiv.className = "mt-6 text-red-500 font-bold uppercase text-xs tracking-widest";
+            }
         }
     </script>
 </body>
